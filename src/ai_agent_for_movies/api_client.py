@@ -1,18 +1,19 @@
 import json
-import httpx
 import os
+
+import httpx
 
 
 def search_movie(client: httpx.Client, title: str) -> dict:
     """Получает информацию о фильме через OMDB API.
-    
+
     Args:
         client: HTTP-клиент (создаётся в CLI, подменяется в тестах).
         title: Название фильма для поиска.
-    
+
     Returns:
         Словарь с полями title, year, genre, rating.
-    
+
     Raises:
         ValueError: Если нет API-ключа, фильм не найден или ответ без нужных полей.
         httpx.TimeoutException: Если сервер не ответил вовремя.
