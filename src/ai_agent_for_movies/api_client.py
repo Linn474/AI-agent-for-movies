@@ -1,9 +1,6 @@
 import json
 import httpx
 import os
-from dotenv import load_dotenv #добавлено для удобства, чтобы каждый раз не вызывать
-
-load_dotenv()
 
 
 def search_movie(client: httpx.Client, title: str) -> dict:
