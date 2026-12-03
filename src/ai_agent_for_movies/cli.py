@@ -1,4 +1,6 @@
 import sqlite3
+import httpx
+from .api_client import search_movie
 
 from .database import init_db
 from .logic import add_movie, delete_movie, done_movie, get_help, list_movies
@@ -68,6 +70,28 @@ def run() -> None:
                     print(f"Ошибка: {e}")
                 except OverflowError:
                     print("Ошибка: Число слишком большое для базы данных.")
+                    
+            elif command == "search":
+                title = input("Введите название фильма (на английском) > ").strip()
+                if not title:
+                    print("Ошибка: название фильма не может быть пустым.")
+                    continue
+                try:
+                    with httpx.Client() as client:
+                        result = search_movie(client, title)
+                    print(f"\n{result['title']} ({result['year']})")
+                    print(f"Жанр: {result['genre']}")
+                    print(f"Рейтинг IMDb: {result['rating']}\n")
+                except ValueError as e:
+                    print(f"Ошибка: {e}")
+                    if "не найден" in str(e).lower():
+                        print("Совет: попробуйте ввести название фильма на английском языке.")
+                except httpx.TimeoutException:
+                    print("Ошибка: таймаут при запросе к OMDB API.")
+                except httpx.HTTPStatusError as e:
+                    print(f"Ошибка: сервер вернул статус {e.response.status_code}.")
+                except httpx.RequestError as e:
+                    print(f"Ошибка сети: {e}")
 
             elif command == "help":
                 print(get_help())

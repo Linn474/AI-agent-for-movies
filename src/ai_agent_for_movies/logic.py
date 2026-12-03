@@ -67,4 +67,5 @@ def get_help() -> str:
   delete — удалить фильм (по ID)
   help — справка
   exit — выход
+  search — найти информацию о фильме (через OMDB API)
 """
