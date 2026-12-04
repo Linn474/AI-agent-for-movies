@@ -34,27 +34,30 @@ def search_movie(client: httpx.Client, title: str) -> dict:
 
     # Проверяем HTTP-статус ДО разбора JSON
     response.raise_for_status()
-
+    
     # Разбираем JSON
     try:
         data = response.json()
     except json.JSONDecodeError:
         raise ValueError("API вернул некорректный JSON")
 
-    # Проверяем, что API нашёл фильм
+    # 1. Проверяем, что ответ — это словарь (а не список [])
+    if not isinstance(data, dict):
+        raise ValueError("API вернул некорректный формат данных (ожидался словарь)")
+
+    # 2. Проверяем, что API нашёл фильм
     if data.get("Response") == "False":
         raise ValueError(
             f"Фильм '{title}' не найден: {data.get('Error', 'Неизвестная ошибка')}"
         )
 
-    # Проверяем обязательные поля
-    if "Title" not in data or "Year" not in data:
-        raise ValueError("API вернул ответ без обязательных полей")
+    # 3. Проверяем обязательные поля и их значения
+    if not data.get("Title") or not data.get("Year"):
+        raise ValueError("API вернул ответ без обязательных полей (Title, Year)")
 
-    # Возвращаем СЛОВАРЬ, а не строку (разделение ответственности)
     return {
         "title": data["Title"],
         "year": data["Year"],
-        "genre": data.get("Genre", "Неизвестно"),
-        "rating": data.get("imdbRating", "Нет рейтинга"),
+        "genre": data.get("Genre") or "Неизвестно",
+        "rating": data.get("imdbRating") or "Нет рейтинга",
     }

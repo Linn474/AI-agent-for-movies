@@ -19,8 +19,13 @@ def test_success_checks_request_and_response():
     """Успешный запрос: проверяем метод, URL, параметры и результат."""
 
     def handler(request: httpx.Request) -> httpx.Response:
+        # Строгая проверка URL (схема, хост, путь)
         assert request.method == "GET"
-        assert "www.omdbapi.com" in str(request.url)
+        assert request.url.scheme == "https"
+        assert request.url.host == "www.omdbapi.com"
+        assert request.url.path == "/"
+        
+        # Проверка параметров
         assert request.url.params["t"] == "Inception"
         assert request.url.params["apikey"] == "test_key"
 
@@ -106,4 +111,26 @@ def test_missing_api_key(monkeypatch):
         return httpx.Response(200, json={})
 
     with pytest.raises(ValueError, match="OMDB_API_KEY не установлена"):
+        search_movie(make_client(handler), "Inception")
+
+def test_response_is_array():
+    """API вернул массив вместо объекта."""
+
+    def handler(request):
+        return httpx.Response(200, json=[])
+
+    with pytest.raises(ValueError, match="ожидался словарь"):
+        search_movie(make_client(handler), "Inception")
+
+
+def test_null_required_fields():
+    """Обязательные поля есть, но значения null."""
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={"Response": "True", "Title": None, "Year": None},
+        )
+
+    with pytest.raises(ValueError, match="без обязательных полей"):
         search_movie(make_client(handler), "Inception")
