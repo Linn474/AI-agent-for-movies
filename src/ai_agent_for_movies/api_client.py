@@ -34,7 +34,7 @@ def search_movie(client: httpx.Client, title: str) -> dict:
 
     # Проверяем HTTP-статус ДО разбора JSON
     response.raise_for_status()
-    
+
     # Разбираем JSON
     try:
         data = response.json()
@@ -43,7 +43,7 @@ def search_movie(client: httpx.Client, title: str) -> dict:
 
     # 1. Проверяем, что ответ — это словарь (а не список [])
     if not isinstance(data, dict):
-        raise ValueError("API вернул некорректный формат данных (ожидался словарь)")
+        raise TypeError("API вернул некорректный формат данных (ожидался словарь)")
 
     # 2. Проверяем, что API нашёл фильм
     if data.get("Response") == "False":

@@ -85,6 +85,8 @@ def run() -> None:
                     print(f"Рейтинг IMDb: {result['rating']}\n")
                 except ValueError as e:
                     print(f"Ошибка: {e}")
+                except TypeError as e:
+                    print(f"Ошибка: {e}")
                     if "не найден" in str(e).lower():
                         print(
                             "Совет: попробуйте ввести название фильма на английском языке."
