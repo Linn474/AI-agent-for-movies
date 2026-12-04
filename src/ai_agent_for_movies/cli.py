@@ -83,9 +83,9 @@ def run() -> None:
                     print(f"\n{result['title']} ({result['year']})")
                     print(f"Жанр: {result['genre']}")
                     print(f"Рейтинг IMDb: {result['rating']}\n")
-                except ValueError as e:
-                    print(f"Ошибка: {e}")
                 except TypeError as e:
+                    print(f"Ошибка: {e}")
+                except ValueError as e:
                     print(f"Ошибка: {e}")
                     if "не найден" in str(e).lower():
                         print(
