@@ -51,9 +51,19 @@ def search_movie(client: httpx.Client, title: str) -> dict:
             f"Фильм '{title}' не найден: {data.get('Error', 'Неизвестная ошибка')}"
         )
 
-    # 3. Проверяем обязательные поля и их значения
-    if not data.get("Title") or not data.get("Year"):
-        raise ValueError("API вернул ответ без обязательных полей (Title, Year)")
+    # 3. Проверяем обязательные поля и их значения (должны быть непустыми строками)
+    title_value = data.get("Title")
+    year_value = data.get("Year")
+
+    if (
+        not isinstance(title_value, str)
+        or not isinstance(year_value, str)
+        or not title_value.strip()
+        or not year_value.strip()
+    ):
+        raise ValueError(
+            "API вернул ответ с некорректными типами обязательных полей (Title, Year)"
+        )
 
     return {
         "title": data["Title"],

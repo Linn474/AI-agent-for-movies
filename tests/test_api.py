@@ -99,7 +99,7 @@ def test_missing_required_fields():
             json={"Response": "True", "unexpected": "data"},
         )
 
-    with pytest.raises(ValueError, match="API вернул ответ без обязательных полей"):
+    with pytest.raises(ValueError, match="некорректными типами обязательных полей"):
         search_movie(make_client(handler), "Inception")
 
 
@@ -133,5 +133,18 @@ def test_null_required_fields():
             json={"Response": "True", "Title": None, "Year": None},
         )
 
-    with pytest.raises(ValueError, match="без обязательных полей"):
+    with pytest.raises(ValueError, match="некорректными типами обязательных полей"):
+        search_movie(make_client(handler), "Inception")
+
+
+def test_invalid_field_types():
+    """Ответ, где Title и Year — не строки, а словарь и список."""
+
+    def handler(request):
+        return httpx.Response(
+            200,
+            json={"Response": "True", "Title": {"unexpected": "value"}, "Year": [1977]},
+        )
+
+    with pytest.raises(ValueError, match="некорректными типами обязательных полей"):
         search_movie(make_client(handler), "Inception")
