@@ -3,13 +3,13 @@ import sqlite3
 
 import httpx
 from openai import OpenAI
+from rich.console import Console
+from rich.markdown import Markdown
 
 from .api_client import search_movie
 from .database import init_db
 from .llm_client import ask_llm
 from .logic import add_movie, delete_movie, done_movie, get_help, list_movies
-from rich.console import Console
-from rich.markdown import Markdown
 
 console = Console()
 
