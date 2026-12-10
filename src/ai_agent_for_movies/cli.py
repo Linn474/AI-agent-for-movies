@@ -106,6 +106,9 @@ def run() -> None:
                     print(f"Ошибка сети: {e}")
 
             elif command == "chat":
+                if not os.getenv("LLM_API_KEY") or not os.getenv("LLM_BASE_URL"):
+                    print("Ошибка: не заданы LLM_API_KEY или LLM_BASE_URL (см. .env).")
+                    continue
                 print("Режим чата с ИИ. /clear — очистить историю, /exit — выход.")
                 history = []
                 try:
