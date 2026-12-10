@@ -2,7 +2,7 @@ import os
 import sqlite3
 
 import httpx
-from openai import OpenAI
+from openai import APIConnectionError, APIStatusError, APITimeoutError, OpenAI
 from rich.console import Console
 from rich.markdown import Markdown
 
@@ -12,6 +12,7 @@ from .llm_client import ask_llm
 from .logic import add_movie, delete_movie, done_movie, get_help, list_movies
 
 console = Console()
+
 
 class StorageError(Exception):
     """Базовая ошибка хранилища."""
@@ -103,7 +104,7 @@ def run() -> None:
                     print(f"Ошибка: сервер вернул статус {e.response.status_code}.")
                 except httpx.RequestError as e:
                     print(f"Ошибка сети: {e}")
-                    
+
             elif command == "chat":
                 print("Режим чата с ИИ. /clear — очистить историю, /exit — выход.")
                 history = []
@@ -115,13 +116,34 @@ def run() -> None:
                     ) as llm_client:
                         # Приветственное сообщение от ИИ (не добавляем в history)
                         try:
-                            intro = ask_llm(llm_client, [{"role": "user", "content": "Представься как помощник по фильмам и предложи помочь с выбором. Ответь в 1-2 предложениях."}])
+                            intro = ask_llm(
+                                llm_client,
+                                [
+                                    {
+                                        "role": "user",
+                                        "content": "Представься как помощник по фильмам и предложи помочь с выбором. Ответь в 1-2 предложениях.",
+                                    }
+                                ],
+                            )
                             print(f"{intro}\n")
-                        except Exception:
-                            print("Привет! Я — помощник по фильмам. О чем хочешь узнать?\n")
+                        except (
+                            APIConnectionError,
+                            APITimeoutError,
+                            APIStatusError,
+                        ) as e:
+                            print(
+                                f"Не удалось получить приветствие от ИИ (проблема с подключением: {e})."
+                            )
+                            print(
+                                "Вы можете попробовать задать вопрос, но ответ может не прийти.\n"
+                            )
+                        except ValueError:
+                            print(
+                                "Привет! Я — помощник по фильмам. О чем хочешь узнать?\n"
+                            )
 
                         while True:
-                            user_msg = input().strip()
+                            user_msg = input("Вы > ").strip()
                             if user_msg == "/exit":
                                 print("Выход из чата.")
                                 break
@@ -137,14 +159,21 @@ def run() -> None:
                                 answer = ask_llm(llm_client, history)
                                 # Добавляем пустую строку перед ответом
                                 print("\n")
-                                console.print(Markdown(answer)) 
+                                console.print(Markdown(answer))
                                 print()
                                 history.append({"role": "assistant", "content": answer})
-                            except Exception as e:
+                            except (
+                                APIConnectionError,
+                                APITimeoutError,
+                                APIStatusError,
+                            ) as e:
+                                print(f"Ошибка при обращении к ИИ: {e}")
+                                history.pop()
+                            except ValueError as e:
                                 print(f"Ошибка: {e}")
                                 history.pop()
                 except KeyboardInterrupt:
-                    print("\nВыход из чата.")       
+                    print("\nВыход из чата.")
 
             elif command == "help":
                 print(get_help())

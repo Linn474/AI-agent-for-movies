@@ -11,6 +11,7 @@ def set_env(monkeypatch):
     monkeypatch.setenv("LLM_MODEL", "test_model")
     monkeypatch.setenv("LLM_BASE_URL", "https://test.api/v1")
 
+
 def test_ask_llm_success():
     client = Mock()
     response_mock = Mock()
@@ -27,15 +28,17 @@ def test_ask_llm_success():
         model="test_model",
         messages=[
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": "Привет"}
-        ]
+            {"role": "user", "content": "Привет"},
+        ],
     )
+
 
 def test_ask_llm_missing_env(monkeypatch):
     monkeypatch.delenv("LLM_API_KEY", raising=False)
     client = Mock()
     with pytest.raises(ValueError, match="Не установлены переменные"):
         ask_llm(client, [])
+
 
 def test_ask_llm_no_content():
     client = Mock()

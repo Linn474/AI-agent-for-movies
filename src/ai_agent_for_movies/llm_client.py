@@ -16,7 +16,9 @@ def ask_llm(client: OpenAI, messages: list) -> str:
     model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
     if not api_key or not base_url or not model:
-        raise ValueError("Не установлены переменные LLM_API_KEY, LLM_MODEL или LLM_BASE_URL")
+        raise ValueError(
+            "Не установлены переменные LLM_API_KEY, LLM_MODEL или LLM_BASE_URL"
+        )
 
     # Формируем сообщения: системный промпт + история
     full_messages = [{"role": "system", "content": SYSTEM_PROMPT}] + messages
