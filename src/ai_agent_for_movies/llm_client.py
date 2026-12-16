@@ -30,7 +30,7 @@ def ask_llm(client: OpenAI, messages: list) -> str:
     )
 
     content = response.choices[0].message.content if response.choices else None
-    if not content:
+    if not content or not content.strip():
         raise ValueError("Модель вернула ответ без пригодного для вывода текста")
 
     return content
