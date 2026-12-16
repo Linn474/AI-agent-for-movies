@@ -7,6 +7,7 @@ from rich.console import Console
 from rich.markdown import Markdown
 
 from .api_client import search_movie
+from .chat_session import ChatSession
 from .database import init_db
 from .llm_client import ask_llm
 from .logic import add_movie, delete_movie, done_movie, get_help, list_movies
@@ -110,39 +111,26 @@ def run() -> None:
                     print("Ошибка: не заданы LLM_API_KEY или LLM_BASE_URL (см. .env).")
                     continue
                 print("Режим чата с ИИ. /clear — очистить историю, /exit — выход.")
-                history = []
+                session = ChatSession()  # история отдельно от консоли
                 try:
                     with OpenAI(
                         api_key=os.getenv("LLM_API_KEY"),
                         base_url=os.getenv("LLM_BASE_URL"),
                         timeout=60.0,
                     ) as llm_client:
-                        # Приветственное сообщение от ИИ (не добавляем в history)
                         try:
-                            intro = ask_llm(
-                                llm_client,
-                                [
-                                    {
-                                        "role": "user",
-                                        "content": "Представься как помощник по фильмам и предложи помочь с выбором. Ответь в 1-2 предложениях.",
-                                    }
-                                ],
-                            )
+                            # Приветственное сообщение от ИИ (не добавляем в history)
+                            intro = ask_llm(llm_client, session.get_messages())
                             print(f"{intro}\n")
                         except (
                             APIConnectionError,
                             APITimeoutError,
                             APIStatusError,
                         ) as e:
-                            print(
-                                f"Не удалось получить приветствие от ИИ (проблема с подключением: {e})."
-                            )
-                            print(
-                                "Вы можете попробовать задать вопрос, но ответ может не прийти.\n"
-                            )
+                            print(f"Не удалось получить приветствие от ИИ ({e}).\n")
                         except ValueError:
                             print(
-                                "Привет! Я — помощник по фильмам. О чем хочешь узнать?\n"
+                                "Привет! Я — помощник по фильмам. О чём хочешь узнать?\n"
                             )
 
                         while True:
@@ -151,30 +139,29 @@ def run() -> None:
                                 print("Выход из чата.")
                                 break
                             if user_msg == "/clear":
-                                history = []
+                                session.clear()
                                 print("История чата очищена.")
                                 continue
                             if not user_msg:
                                 continue
 
-                            history.append({"role": "user", "content": user_msg})
+                            session.add_user_message(user_msg)
                             try:
-                                answer = ask_llm(llm_client, history)
-                                # Добавляем пустую строку перед ответом
+                                answer = ask_llm(llm_client, session.get_messages())
                                 print("\n")
                                 console.print(Markdown(answer))
                                 print()
-                                history.append({"role": "assistant", "content": answer})
+                                session.add_assistant_message(answer)
                             except (
                                 APIConnectionError,
                                 APITimeoutError,
                                 APIStatusError,
                             ) as e:
                                 print(f"Ошибка при обращении к ИИ: {e}")
-                                history.pop()
+                                session.rollback_last_user()
                             except ValueError as e:
                                 print(f"Ошибка: {e}")
-                                history.pop()
+                                session.rollback_last_user()
                 except KeyboardInterrupt:
                     print("\nВыход из чата.")
 

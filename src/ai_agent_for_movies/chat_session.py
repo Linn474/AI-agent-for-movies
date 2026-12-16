@@ -5,7 +5,9 @@ class ChatSession:
     """Управляет историей диалога отдельно от консоли."""
 
     def __init__(self):
-        self._history: list[dict] = []  # только user/assistant, system добавляется динамически
+        self._history: list[
+            dict
+        ] = []  # только user/assistant, system добавляется динамически
 
     def clear(self):
         """Очистить историю (аналог /clear)."""
