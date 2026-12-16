@@ -1,6 +1,3 @@
-from .llm_client import SYSTEM_PROMPT
-
-
 class ChatSession:
     """Управляет историей диалога отдельно от консоли."""
 
@@ -27,5 +24,5 @@ class ChatSession:
             self._history.pop()
 
     def get_messages(self) -> list[dict]:
-        """Вернуть system + историю для отправки в LLM."""
-        return [{"role": "system", "content": SYSTEM_PROMPT}] + self._history
+        """Вернуть историю для отправки в LLM (system добавит сам ask_llm)."""
+        return self._history
